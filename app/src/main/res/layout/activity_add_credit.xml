@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/blue_primary">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp"
+            android:gravity="center_vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="24dp"
+                android:background="@drawable/glass_card">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Add New Credit/Debt"
+                    android:textSize="24sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/white"
+                    android:layout_marginBottom="24dp"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Borrower Name"
+                    android:textColor="#CCFFFFFF"
+                    android:textSize="14sp"
+                    android:layout_marginBottom="4dp"/>
+                <EditText
+                    android:id="@+id/etBorrowerName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Name of the person"
+                    android:textColorHint="#80FFFFFF"
+                    android:textColor="@color/white"
+                    android:padding="12dp"
+                    android:background="@drawable/edittext_bg"
+                    android:backgroundTint="#26FFFFFF"
+                    android:layout_marginBottom="16dp"
+                    android:cursorVisible="true"
+                    android:textCursorDrawable="@null"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Amount"
+                    android:textColor="#CCFFFFFF"
+                    android:textSize="14sp"
+                    android:layout_marginBottom="4dp"/>
+                <EditText
+                    android:id="@+id/etCreditAmount"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="0.00"
+                    android:textColorHint="#80FFFFFF"
+                    android:textColor="@color/white"
+                    android:inputType="numberDecimal"
+                    android:padding="12dp"
+                    android:background="@drawable/edittext_bg"
+                    android:backgroundTint="#26FFFFFF"
+                    android:layout_marginBottom="16dp"
+                    android:cursorVisible="true"
+                    android:textCursorDrawable="@null"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Due Date"
+                    android:textColor="#CCFFFFFF"
+                    android:textSize="14sp"
+                    android:layout_marginBottom="4dp"/>
+                <EditText
+                    android:id="@+id/etCreditDueDate"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Select Date"
+                    android:textColorHint="#80FFFFFF"
+                    android:textColor="@color/white"
+                    android:focusable="false"
+                    android:padding="12dp"
+                    android:background="@drawable/edittext_bg"
+                    android:backgroundTint="#26FFFFFF"
+                    android:layout_marginBottom="16dp"
+                    android:cursorVisible="true"
+                    android:textCursorDrawable="@null"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Status"
+                    android:textColor="#CCFFFFFF"
+                    android:textSize="14sp"
+                    android:layout_marginBottom="4dp"/>
+                <Spinner
+                    android:id="@+id/spinnerCreditStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="24dp"
+                    android:entries="@array/credit_status_options"
+                    android:background="@drawable/edittext_bg"
+                    android:backgroundTint="#26FFFFFF"
+                    android:padding="12dp"/>
+
+                <Button
+                    android:id="@+id/saveCreditBtn"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Save Credit"
+                    android:textColor="@color/white"
+                    android:background="@drawable/glass_card"
+                    android:backgroundTint="#801A73E8"
+                    android:padding="12dp"
+                    android:textAllCaps="false"
+                    android:textStyle="bold"/>
+
+                <Button
+                    android:id="@+id/cancelCreditBtn"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Cancel"
+                    android:textColor="#CCFFFFFF"
+                    android:background="@android:color/transparent"
+                    android:layout_marginTop="8dp"
+                    android:textAllCaps="false"/>
+
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

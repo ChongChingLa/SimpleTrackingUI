@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "508511224134",
+    "firebase_url": "https://simpletrackingui-default-rtdb.firebaseio.com",
+    "project_id": "simpletrackingui",
+    "storage_bucket": "simpletrackingui.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:508511224134:android:1427fb00d8694cf7a8a547",
+        "android_client_info": {
+          "package_name": "com.example.simpletrackingui"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "508511224134-4frccjlgkq4s09kdnttp899ln6iftv9t.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.simpletrackingui",
+            "certificate_hash": "124c7ec4e33bedff1a772d304b36026cc34c2fca"
+          }
+        },
+        {
+          "client_id": "508511224134-rnnmg3al2qp5hnnvcbnl07o13bb9dfpj.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCeHevSiiyZiZe6j-vkozXFgKjTiH0LCV8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "508511224134-rnnmg3al2qp5hnnvcbnl07o13bb9dfpj.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

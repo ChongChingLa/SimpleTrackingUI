@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SimpleTrackingUI</string>
+    <string name="login_email_hint">Email</string>
+    <string name="login_password_hint">Password</string>
+    <string name="login_button">Login</string>
+    <string name="signup_link">Sign Up</string>
+    <string name="dashboard_title">Payment Tracker</string>
+    <string name="paid">Paid</string>
+    <string name="pending">Pending</string>
+    <string name="unpaid">Unpaid</string>
+    <string name="add_payment">Add Payment</string>
+    <string name="history">History</string>
+    <string name="logout">Logout</string>
+
+    <string-array name="status_options">
+        <item>Pending</item>
+        <item>Paid</item>
+        <item>Overdue</item>
+    </string-array>
+
+    <string-array name="credit_status_options">
+        <item>Pending</item>
+        <item>Overdue</item>
+    </string-array>
+</resources>
