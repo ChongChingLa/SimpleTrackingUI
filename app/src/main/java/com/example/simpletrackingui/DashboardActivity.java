@@ -2,6 +2,8 @@ package com.example.simpletrackingui;
 
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -10,6 +12,7 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -43,10 +46,12 @@ public class DashboardActivity extends AppCompatActivity {
     private PieChart pieChart;
     private TextView totalPaidAmount, paidCount, pendingCount, overdueCount, historyHeader;
     private Button expensesBtn, creditsBtn, addExpenseBtn, historyBtn;
+    private ImageView profileBtn;
     private LinearLayout cardPaid, cardPending, cardOverdue;
     private RecyclerView expenseRecyclerView;
     private DatabaseReference mDatabase;
     private FirebaseAuth mAuth;
+    private DatabaseHelper dbHelper;
     private List<Expense> expenseList;
     private List<Expense> allTransactions;
     private ExpenseAdapter adapter;
@@ -70,6 +75,7 @@ public class DashboardActivity extends AppCompatActivity {
         }
 
         mDatabase = FirebaseDatabase.getInstance().getReference();
+        dbHelper = new DatabaseHelper(this);
         
         setupSecurityListener();
 
@@ -85,6 +91,7 @@ public class DashboardActivity extends AppCompatActivity {
         creditsBtn = findViewById(R.id.creditsBtn);
         addExpenseBtn = findViewById(R.id.addExpenseBtn);
         historyBtn = findViewById(R.id.historyBtn);
+        profileBtn = findViewById(R.id.profileBtn);
         
         cardPaid = findViewById(R.id.cardPaid);
         cardPending = findViewById(R.id.cardPending);
@@ -94,7 +101,7 @@ public class DashboardActivity extends AppCompatActivity {
         expenseList = new ArrayList<>();
         allTransactions = new ArrayList<>();
 
-        findViewById(R.id.profileBtn).setOnClickListener(v -> startActivity(new Intent(this, ProfileActivity.class)));
+        profileBtn.setOnClickListener(v -> startActivity(new Intent(this, ProfileActivity.class)));
         findViewById(R.id.logoutBtn).setOnClickListener(v -> showLogoutConfirmation());
 
         expensesBtn.setOnClickListener(v -> {
@@ -122,7 +129,29 @@ public class DashboardActivity extends AppCompatActivity {
         });
 
         loadData();
+        loadUserProfileImage();
         updateFilterUI();
+    }
+
+    private void loadUserProfileImage() {
+        int userId = getSharedPreferences("UserPrefs", MODE_PRIVATE).getInt("userId", -1);
+        if (userId != -1) {
+            android.database.Cursor cursor = dbHelper.getUserDetails(userId);
+            if (cursor != null && cursor.moveToFirst()) {
+                byte[] imageBytes = cursor.getBlob(cursor.getColumnIndexOrThrow("image"));
+                if (imageBytes != null && imageBytes.length > 0) {
+                    Bitmap bitmap = BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.length);
+                    profileBtn.setImageBitmap(bitmap);
+                }
+                cursor.close();
+            }
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadUserProfileImage(); 
     }
 
     private void setupSecurityListener() {
@@ -261,12 +290,29 @@ public class DashboardActivity extends AppCompatActivity {
         if (paid > 0) entries.add(new PieEntry(paid, "Paid"));
         if (pending > 0) entries.add(new PieEntry(pending, "Pending"));
         if (overdue > 0) entries.add(new PieEntry(overdue, "Overdue"));
-        if (entries.isEmpty()) { pieChart.clear(); return; }
+        
+        if (entries.isEmpty()) {
+            pieChart.clear();
+            return;
+        }
+
         PieDataSet dataSet = new PieDataSet(entries, "");
-        dataSet.setColors(Color.GREEN, Color.YELLOW, Color.RED);
-        dataSet.setValueTextColor(Color.WHITE);
+        // CLEAN COLORS: Green, Amber, Red
+        dataSet.setColors(new int[]{Color.parseColor("#4CAF50"), Color.parseColor("#FFC107"), Color.parseColor("#F44336")});
+        dataSet.setValueTextColor(Color.BLACK); // Numbers in black
+        dataSet.setValueTextSize(16f); // Larger font for numbers
+        dataSet.setSliceSpace(4f); // Cleaner spacing between slices
+
         PieData data = new PieData(dataSet);
         pieChart.setData(data);
+        
+        // CLEAN UI TWEAKS
+        pieChart.setEntryLabelColor(Color.BLACK); // Labels (Paid, etc) in black
+        pieChart.setEntryLabelTextSize(14f); // Larger font for labels
+        pieChart.getDescription().setEnabled(false); // Remove "Description Label"
+        pieChart.getLegend().setEnabled(false); // Hide the legend for a clean look
+        pieChart.setHoleColor(Color.TRANSPARENT);
+
         pieChart.invalidate();
     }
 

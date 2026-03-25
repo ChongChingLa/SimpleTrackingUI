@@ -2,4 +2,5 @@
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.google.services) apply false
+    id("com.google.firebase.appdistribution") version "5.2.1" apply false
 }

@@ -4,6 +4,7 @@ import java.io.FileInputStream
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.google.services)
+    id("com.google.firebase.appdistribution")
 }
 
 val keystorePropertiesFile = rootProject.file("local.properties")
@@ -20,8 +21,8 @@ android {
         applicationId = "com.example.simpletrackingui"
         minSdk = 29
         targetSdk = 34
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 15 // Updated for version 2.3
+        versionName = "2.3" // Updated for version 2.3
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -47,12 +48,19 @@ android {
         release {
             signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
-            // DISABLE resource shrinking for now to see if it fixes the white screen
             isShrinkResources = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+
+            // APP DISTRIBUTION CONFIG WITH AUTH KEY
+            extensions.configure<com.google.firebase.appdistribution.gradle.AppDistributionExtension>("firebaseAppDistribution") {
+                appId = "1:508511224134:android:1427fb00d8694cf7a8a547"
+                groups = "MyTester"
+                serviceCredentialsFile = "app/firebase-key.json"
+                releaseNotes = "Version 2.3: Improved Admin Sync and error reporting."
+            }
         }
         debug {
             isMinifyEnabled = false

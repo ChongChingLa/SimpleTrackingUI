@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -52,10 +53,7 @@ public class AdminActivity extends AppCompatActivity {
         adapter = new UserAdapter(userList);
         userRecyclerView.setAdapter(adapter);
 
-        // 1. Load what we have locally first
-        loadUsersFromLocal();
-
-        // 2. Start Real-time Sync from Firebase
+        // START SYNC
         setupRealtimeSync();
 
         adminLogoutBtn.setOnClickListener(v -> {
@@ -69,7 +67,13 @@ public class AdminActivity extends AppCompatActivity {
         usersListener = new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
+                userList.clear(); // Clear old data
                 SQLiteDatabase db = dbHelper.getWritableDatabase();
+                
+                if (!snapshot.exists()) {
+                    Log.d("ADMIN_SYNC", "No users found in Firebase.");
+                }
+
                 for (DataSnapshot ds : snapshot.getChildren()) {
                     String email = ds.child("email").getValue(String.class);
                     String name = ds.child("name").getValue(String.class);
@@ -79,7 +83,11 @@ public class AdminActivity extends AppCompatActivity {
                         String lowerEmail = email.toLowerCase().trim();
                         String displayName = (name != null && !name.isEmpty()) ? name : "User";
                         
-                        // Sync with local database
+                        if (!"admin@gmail.com".equalsIgnoreCase(lowerEmail)) {
+                            userList.add(new User(0, displayName, lowerEmail));
+                        }
+
+                        // Background Sync to Local DB
                         int localId = dbHelper.getUserIdByEmail(lowerEmail);
                         if (localId == -1) {
                             dbHelper.addUser(displayName, lowerEmail, "", "", "12345678");
@@ -90,39 +98,22 @@ public class AdminActivity extends AppCompatActivity {
                         }
                     }
                 }
-                // Refresh the UI list
-                loadUsersFromLocal();
+                adapter.notifyDataSetChanged(); 
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                Toast.makeText(AdminActivity.this, "Sync failed: " + error.getMessage(), Toast.LENGTH_SHORT).show();
+                // Show why the sync failed (e.g., Permission Denied)
+                Toast.makeText(AdminActivity.this, "Sync failed: " + error.getMessage(), Toast.LENGTH_LONG).show();
+                Log.e("ADMIN_SYNC", "Error: " + error.getMessage());
             }
         };
         usersRef.addValueEventListener(usersListener);
     }
 
-    private void loadUsersFromLocal() {
-        userList.clear();
-        Cursor cursor = dbHelper.getAllUsers();
-        if (cursor != null && cursor.moveToFirst()) {
-            do {
-                int id = cursor.getInt(cursor.getColumnIndexOrThrow("id"));
-                String name = cursor.getString(cursor.getColumnIndexOrThrow("name"));
-                String email = cursor.getString(cursor.getColumnIndexOrThrow("email"));
-                if (!"admin@gmail.com".equalsIgnoreCase(email)) {
-                    userList.add(new User(id, name, email));
-                }
-            } while (cursor.moveToNext());
-            cursor.close();
-        }
-        adapter.notifyDataSetChanged();
-    }
-
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        // Remove listener to save battery/data when activity is closed
         if (usersRef != null && usersListener != null) {
             usersRef.removeEventListener(usersListener);
         }

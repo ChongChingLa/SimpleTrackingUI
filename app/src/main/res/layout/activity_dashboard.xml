@@ -37,14 +37,16 @@
                     android:textStyle="bold"
                     android:textColor="@color/white"/>
 
-                <Button
+                <com.google.android.material.imageview.ShapeableImageView
                     android:id="@+id/profileBtn"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="45dp"
+                    android:layout_height="45dp"
                     android:background="@drawable/glass_card"
-                    android:text="P"
-                    android:textColor="@color/white"
-                    android:layout_marginEnd="8dp"/>
+                    android:scaleType="centerCrop"
+                    android:layout_marginEnd="12dp"
+                    app:shapeAppearanceOverlay="@style/CircleImage"
+                    android:padding="2dp"
+                    android:src="@mipmap/ic_launcher"/>
 
                 <Button
                     android:id="@+id/logoutBtn"
