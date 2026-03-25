@@ -21,8 +21,8 @@ android {
         applicationId = "com.example.simpletrackingui"
         minSdk = 29
         targetSdk = 34
-        versionCode = 15 // Updated for version 2.3
-        versionName = "2.3" // Updated for version 2.3
+        versionCode = 16 // Updated for version 2.4
+        versionName = "2.4" // Updated for version 2.4
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -58,8 +58,9 @@ android {
             extensions.configure<com.google.firebase.appdistribution.gradle.AppDistributionExtension>("firebaseAppDistribution") {
                 appId = "1:508511224134:android:1427fb00d8694cf7a8a547"
                 groups = "MyTester"
-                serviceCredentialsFile = "app/firebase-key.json"
-                releaseNotes = "Version 2.3: Improved Admin Sync and error reporting."
+                // FIX: Using project.file() to ensure it finds the file inside the 'app' module correctly
+                serviceCredentialsFile = project.file("firebase-key.json").absolutePath
+                releaseNotes = "Version 2.4: Integrated Profile Picture Cloud Sync and Admin User Sync."
             }
         }
         debug {

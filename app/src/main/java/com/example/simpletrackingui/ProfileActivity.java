@@ -9,6 +9,7 @@ import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
+import android.util.Base64;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -19,10 +20,12 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 
 public class ProfileActivity extends AppCompatActivity {
 
@@ -40,7 +43,7 @@ public class ProfileActivity extends AppCompatActivity {
                     Bundle extras = result.getData().getExtras();
                     Bitmap imageBitmap = (Bitmap) extras.get("data");
                     profileImage.setImageBitmap(imageBitmap);
-                    saveImageToDatabase(imageBitmap);
+                    saveImage(imageBitmap);
                 }
             }
     );
@@ -53,7 +56,7 @@ public class ProfileActivity extends AppCompatActivity {
                     try {
                         Bitmap bitmap = MediaStore.Images.Media.getBitmap(this.getContentResolver(), imageUri);
                         profileImage.setImageBitmap(bitmap);
-                        saveImageToDatabase(bitmap);
+                        saveImage(bitmap);
                     } catch (IOException e) {
                         e.printStackTrace();
                         Toast.makeText(this, "Failed to load image", Toast.LENGTH_SHORT).show();
@@ -109,13 +112,31 @@ public class ProfileActivity extends AppCompatActivity {
         builder.show();
     }
 
-    private void saveImageToDatabase(Bitmap bitmap) {
+    private void saveImage(Bitmap bitmap) {
         byte[] imageBytes = bitmapToByteArray(bitmap);
+        
+        // 1. Save to Local Database
         if (db.updateUserImage(userId, imageBytes)) {
+            // 2. Upload to Firebase Cloud for Syncing
+            uploadImageToFirebase(imageBytes);
             Toast.makeText(this, "Profile picture updated", Toast.LENGTH_SHORT).show();
         } else {
-            Toast.makeText(this, "Failed to update database", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Failed to update local database", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    private void uploadImageToFirebase(byte[] imageBytes) {
+        String uid = FirebaseAuth.getInstance().getUid();
+        if (uid == null) return;
+
+        // Convert image to Base64 string for Firebase Realtime Database
+        String base64Image = Base64.encodeToString(imageBytes, Base64.DEFAULT);
+
+        DatabaseReference ref = FirebaseDatabase.getInstance().getReference("users").child(uid);
+        ref.child("profileImage").setValue(base64Image)
+            .addOnFailureListener(e -> {
+                Toast.makeText(ProfileActivity.this, "Sync to cloud failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            });
     }
 
     private void loadUserProfile() {
@@ -138,7 +159,8 @@ public class ProfileActivity extends AppCompatActivity {
 
     private byte[] bitmapToByteArray(Bitmap bitmap) {
         ByteArrayOutputStream stream = new ByteArrayOutputStream();
-        bitmap.compress(Bitmap.CompressFormat.JPEG, 50, stream); // Compressed for DB storage
+        // Compress more for cloud storage efficiency
+        bitmap.compress(Bitmap.CompressFormat.JPEG, 40, stream);
         return stream.toByteArray();
     }
 }

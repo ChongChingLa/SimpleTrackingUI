@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Base64;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -104,6 +105,17 @@ public class MainActivity extends AppCompatActivity {
                     }
                     
                     if (userId != -1) {
+                        // SYNC PROFILE IMAGE FROM CLOUD
+                        String base64Image = snapshot.child("profileImage").getValue(String.class);
+                        if (base64Image != null && !base64Image.isEmpty()) {
+                            try {
+                                byte[] imageBytes = Base64.decode(base64Image, Base64.DEFAULT);
+                                db.updateUserImage(userId, imageBytes);
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                            }
+                        }
+
                         SharedPreferences.Editor editor = sharedPreferences.edit();
                         editor.putInt("userId", userId);
                         editor.putString("userEmail", email);

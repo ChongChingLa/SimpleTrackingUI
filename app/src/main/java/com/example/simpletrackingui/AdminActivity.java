@@ -4,13 +4,17 @@ import android.content.ContentValues;
 import android.content.Intent;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.os.Bundle;
+import android.util.Base64;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -67,7 +71,7 @@ public class AdminActivity extends AppCompatActivity {
         usersListener = new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                userList.clear(); // Clear old data
+                userList.clear(); // Clear old list for UI
                 SQLiteDatabase db = dbHelper.getWritableDatabase();
                 
                 if (!snapshot.exists()) {
@@ -78,22 +82,43 @@ public class AdminActivity extends AppCompatActivity {
                     String email = ds.child("email").getValue(String.class);
                     String name = ds.child("name").getValue(String.class);
                     String status = ds.child("status").getValue(String.class);
+                    String base64Image = ds.child("profileImage").getValue(String.class);
                     
                     if (email != null && !"deleted".equals(status)) {
                         String lowerEmail = email.toLowerCase().trim();
                         String displayName = (name != null && !name.isEmpty()) ? name : "User";
                         
                         if (!"admin@gmail.com".equalsIgnoreCase(lowerEmail)) {
-                            userList.add(new User(0, displayName, lowerEmail));
+                            User user = new User(0, displayName, lowerEmail);
+                            user.setProfileImage(base64Image); // Assuming User class has this or just use for sync
+                            userList.add(user);
                         }
 
                         // Background Sync to Local DB
                         int localId = dbHelper.getUserIdByEmail(lowerEmail);
+                        byte[] imageBytes = null;
+                        if (base64Image != null && !base64Image.isEmpty()) {
+                            try {
+                                imageBytes = Base64.decode(base64Image, Base64.DEFAULT);
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                            }
+                        }
+
                         if (localId == -1) {
+                            // Add new user from Firebase to Local DB
                             dbHelper.addUser(displayName, lowerEmail, "", "", "12345678");
+                            if (imageBytes != null) {
+                                int newId = dbHelper.getUserIdByEmail(lowerEmail);
+                                dbHelper.updateUserImage(newId, imageBytes);
+                            }
                         } else {
+                            // Update existing user info and image in Local DB
                             ContentValues cv = new ContentValues();
                             cv.put("name", displayName);
+                            if (imageBytes != null) {
+                                cv.put("image", imageBytes);
+                            }
                             db.update("users", cv, "id=?", new String[]{String.valueOf(localId)});
                         }
                     }
@@ -103,7 +128,6 @@ public class AdminActivity extends AppCompatActivity {
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                // Show why the sync failed (e.g., Permission Denied)
                 Toast.makeText(AdminActivity.this, "Sync failed: " + error.getMessage(), Toast.LENGTH_LONG).show();
                 Log.e("ADMIN_SYNC", "Error: " + error.getMessage());
             }
@@ -135,6 +159,20 @@ public class AdminActivity extends AppCompatActivity {
             User user = users.get(position);
             holder.userName.setText(user.getName());
             holder.userEmail.setText(user.getEmail());
+            
+            // Display synced profile image in the admin list
+            String base64Image = user.getProfileImage();
+            if (base64Image != null && !base64Image.isEmpty()) {
+                try {
+                    byte[] imageBytes = Base64.decode(base64Image, Base64.DEFAULT);
+                    Bitmap bitmap = BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.length);
+                    holder.userProfileImage.setImageBitmap(bitmap);
+                } catch (Exception e) {
+                    holder.userProfileImage.setImageResource(android.R.drawable.ic_menu_report_image);
+                }
+            } else {
+                holder.userProfileImage.setImageResource(android.R.drawable.ic_menu_report_image);
+            }
         }
 
         @Override
@@ -142,10 +180,12 @@ public class AdminActivity extends AppCompatActivity {
 
         class UserViewHolder extends RecyclerView.ViewHolder {
             TextView userName, userEmail;
+            ImageView userProfileImage;
             public UserViewHolder(@NonNull View itemView) {
                 super(itemView);
                 userName = itemView.findViewById(R.id.userName);
                 userEmail = itemView.findViewById(R.id.userEmail);
+                userProfileImage = itemView.findViewById(R.id.userProfileImage); // Ensure this ID exists in user_item.xml
             }
         }
     }

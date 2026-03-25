@@ -6,6 +6,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.util.Base64;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -56,6 +57,7 @@ public class DashboardActivity extends AppCompatActivity {
     private List<Expense> allTransactions;
     private ExpenseAdapter adapter;
     private ValueEventListener securityListener;
+    private ValueEventListener profileImageListener;
     
     private String currentTypeFilter = "Expense";
     private String currentStatusFilter = "All";
@@ -135,16 +137,46 @@ public class DashboardActivity extends AppCompatActivity {
 
     private void loadUserProfileImage() {
         int userId = getSharedPreferences("UserPrefs", MODE_PRIVATE).getInt("userId", -1);
-        if (userId != -1) {
-            android.database.Cursor cursor = dbHelper.getUserDetails(userId);
-            if (cursor != null && cursor.moveToFirst()) {
-                byte[] imageBytes = cursor.getBlob(cursor.getColumnIndexOrThrow("image"));
-                if (imageBytes != null && imageBytes.length > 0) {
-                    Bitmap bitmap = BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.length);
-                    profileBtn.setImageBitmap(bitmap);
-                }
-                cursor.close();
+        if (userId == -1) return;
+
+        // 1. Load from local DB first for immediate display
+        android.database.Cursor cursor = dbHelper.getUserDetails(userId);
+        if (cursor != null && cursor.moveToFirst()) {
+            byte[] imageBytes = cursor.getBlob(cursor.getColumnIndexOrThrow("image"));
+            if (imageBytes != null && imageBytes.length > 0) {
+                Bitmap bitmap = BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.length);
+                profileBtn.setImageBitmap(bitmap);
             }
+            cursor.close();
+        }
+
+        // 2. Sync from Firebase in real-time
+        String uid = mAuth.getUid();
+        if (uid != null) {
+            if (profileImageListener != null) {
+                mDatabase.child("users").child(uid).child("profileImage").removeEventListener(profileImageListener);
+            }
+            profileImageListener = mDatabase.child("users").child(uid).child("profileImage").addValueEventListener(new ValueEventListener() {
+                @Override
+                public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    String base64Image = snapshot.getValue(String.class);
+                    if (base64Image != null && !base64Image.isEmpty()) {
+                        try {
+                            byte[] imageBytes = Base64.decode(base64Image, Base64.DEFAULT);
+                            // Update local DB so it persists
+                            dbHelper.updateUserImage(userId, imageBytes);
+                            // Update UI
+                            Bitmap bitmap = BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.length);
+                            profileBtn.setImageBitmap(bitmap);
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    }
+                }
+
+                @Override
+                public void onCancelled(@NonNull DatabaseError error) {}
+            });
         }
     }
 
@@ -179,8 +211,14 @@ public class DashboardActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (securityListener != null && mAuth.getUid() != null) {
-            mDatabase.child("users").child(mAuth.getUid()).child("status").removeEventListener(securityListener);
+        String uid = mAuth.getUid();
+        if (uid != null) {
+            if (securityListener != null) {
+                mDatabase.child("users").child(uid).child("status").removeEventListener(securityListener);
+            }
+            if (profileImageListener != null) {
+                mDatabase.child("users").child(uid).child("profileImage").removeEventListener(profileImageListener);
+            }
         }
     }
 

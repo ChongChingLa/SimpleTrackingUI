@@ -5,6 +5,7 @@ public class User {
     private String name;
     private String email;
     private String firebaseUid; 
+    private String profileImage; // Base64 string
 
     // REQUIRED FOR FIREBASE: Empty constructor
     public User() {
@@ -28,10 +29,11 @@ public class User {
     public String getName() { return name; }
     public String getEmail() { return email; }
     public String getFirebaseUid() { return firebaseUid; }
+    public String getProfileImage() { return profileImage; }
     
-    // Setters are also often required for Firebase to populate data
     public void setId(int id) { this.id = id; }
     public void setName(String name) { this.name = name; }
     public void setEmail(String email) { this.email = email; }
     public void setFirebaseUid(String firebaseUid) { this.firebaseUid = firebaseUid; }
+    public void setProfileImage(String profileImage) { this.profileImage = profileImage; }
 }
